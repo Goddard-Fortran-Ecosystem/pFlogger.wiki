@@ -8,7 +8,8 @@ The messages may not be organized enough to contain critical information
 developers and users need to understand the behavior of their applications.
 The typical problems we may encounter are:
 
-- Important messages are obscured by a huge set of routine messages.
+- Clarity
+    - Important messages are obscured by a huge set of routine messages.
 - Performance
     - Users add a `print` statement in an inner loop or across all processes.
 - Anonymity (important messages of unknown origin)
