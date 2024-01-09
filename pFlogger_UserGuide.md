@@ -52,11 +52,11 @@ They can then reduce debugging time, improve code quality,
 and increase the visibility of their applications.
 
 In this document, we provide an overview of the Python `logging` module.
-In particular, we present its main classes and they are used to log messages
+In particular, we present its main classes and how they are used to log messages
 in Python applications.
 We then describe how `pFLogger` follows the `logging` module to implement similar
 classes to record messages in Fortran HPC software. 
-We provide information on how `pFLogger` uses MPI for it to properly work on
+We give details on how `pFLogger` uses MPI for it to properly work on
 both single and multi-core applications.
 Finally, we present examples on `pFLogger` is used 
 (statements in the code and settings in the configuration file)
@@ -65,8 +65,7 @@ and the types of messages `pFLogger` can produce (based on the configuration fil
 ## Understanding the Python `logging` Module
 
 The Python [`logging` module](https://docs.python.org/3/howto/logging.html)
-provides a flexible framework for
-producing log messages from Python codes.
+provides a flexible framework for producing log messages from Python codes.
 It allows applications to configure different log handlers and 
 a way of routing log messages to these handlers. 
 It is used to monitor applications by tracking and recording events that occur, 
@@ -125,12 +124,12 @@ The `logging` module has six logging levels that are of incremental severity:
 
 Levels are useful because they provide additional information about the runtime's context. 
 
-To use the toool, a user needs to include the line:
+To use the tool, a user needs to include the line:
 
 ```
 import logging
 ```
- to their Python code and then add statements to create log messages.
+to their Python code and then add statements to create log messages.
 Assume that the user doesn't set a specific logging level, 
 the following code snippet shows how you can use all the five logging 
 levels with the syntax:
@@ -162,8 +161,8 @@ We can customized the messages by creating our own logger (instead of using `roo
 using a function call (`logger = logging.getLogger()`) at the top of the file we want to monitor.
 
 
-## Understanding pFlogger
-As mentioned in the introduction, `pFlogger` attempts to implment the 
+## Understanding `pFlogger`
+As mentioned in the introduction, `pFlogger` attempts to implement the 
 features of the Python `logging` module in the context of Fortran HPC applications. 
 The challenge for `pFlogger`  is to still be effective in recording 
 log messages when several processes are used.
@@ -172,7 +171,7 @@ We want to keep the same Python `logging` functionalities (as presented above):
 1. _Logging levels_ with log severities.
 2. _Log Formatter_ to enrich a log message by adding context information to it.
 3. _Log Handler_ to write a log in the console or in a file. 
-4. _Logger_ is used to log messages or information we want to see.
+4. _Logger_ to log messages or display information we want to see.
 
 `pFlogger` implements those features in Fortran to enrich the development and maintainance of Fortran applications on high performance platforms.
 As in Python, we want `pFlogger` log messages to be 
