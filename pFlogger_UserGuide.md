@@ -12,10 +12,11 @@ The typical problems we may encounter are:
     - Important messages are obscured by a huge set of routine messages.
 - Performance
     - Users add a `print` statement in an inner loop or across all processes.
-- Anonymity (important messages of unknown origin)
-    - Which process
-    - Which software component
-    - Which line in a file
+- Anonymity 
+    - Important messages of unknown origin
+        - Which process
+        - Which software component
+        - Which line in a file
 - Loss of productivity
     - Recompile to activate low-level debug diagnostics.
 - Complexity
@@ -47,7 +48,19 @@ mimics the Python [`logging` module](https://docs.python.org/3/howto/logging.htm
  by implementing its features to support Fortran HPC applications.
  As `logging`, `pFLogger` enables Fortran code developers and users 
  to better control where, how, and what they log, with much more granularity. 
-They can then reduce debugging time, improve code quality, and increase the visibility of their applications.
+They can then reduce debugging time, improve code quality, 
+and increase the visibility of their applications.
+
+In this document, we provide an overview of the Python `logging` module.
+In particular, we present its main classes and they are used to log messages
+in Python applications.
+We then describe how `pFLogger` follows the `logging` module to implement similar
+classes to record messages in Fortran HPC software. 
+We provide information on how `pFLogger` uses MPI for it to properly work on
+both single and multi-core applications.
+Finally, we present examples on `pFLogger` is used 
+(statements in the code and settings in the configuration file)
+and the types of messages `pFLogger` can produce (based on the configuration file settings).
 
 ## Understanding the Python `logging` Module
 
