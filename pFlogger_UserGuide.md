@@ -58,6 +58,7 @@ We then describe how `pFLogger` follows the `logging` module to implement simila
 classes to record messages in Fortran HPC software. 
 We give details on how `pFLogger` uses MPI for it to properly work on
 both single and multi-core applications.
+We provide a description of the `pFLogger` API.
 Finally, we present examples on `pFLogger` is used 
 (statements in the code and settings in the configuration file)
 and the types of messages `pFLogger` can produce (based on the configuration file settings).
@@ -198,7 +199,7 @@ The following classes were implemented in `pFlogger`:
 Associated with a logger instance is a set of handlers which dispatch
 logging events to specific destinations, e.g. STDOUT or a file.
 A logger can record messages with various levels of  severity. 
-A looger looks at a message and ignores it if the message level 
+A logger looks at a message and ignores it if the message level 
 is less severe than its own level (default is INFO).
 
 Loggers in `pFlogger` maintain the hierachical rule and all of them inherit from the root logger. 
@@ -220,8 +221,6 @@ with the `root_level` being the root process of a given communicator.
 They send logs to the appropriate destination (file, STDOUT). 
 The  `pFlogger` tool exposes four predefined handlers:
 
-It has four main subclasses:
-
 - `StreamHandler` writes logging events to a stream (STDOUT).
 It does not close the stream.
 
@@ -241,10 +240,7 @@ We allow multiple processes to share access to a file.
 _MpiFilter_ is emplowed to restrict which processes’ messages are reported.
 The `MpiFileHandler` subclass routes messages from each process to separate files.
 
-
-
-
-#### `LogRecord` Class to represent events geing logged.
+#### `LogRecord` Class to represent events being logged.
 
 `LogRecord` instances are created every time something is logged. 
 They contain all the information pertinent to the event being logged. 
@@ -263,7 +259,6 @@ The Formatter can be initialized with a format string which makes use of
 knowledge of the `LogRecord` attributes.
 The message format string defines the structure of all the messages that will be written.
 The message format string is composed of `LogRecord` attributes, some of which are:
-
 
 ```
  %(name)a            Name of the logger
@@ -303,10 +298,10 @@ time/phase information
 ### `pFlogger` API
 
 In this section, we describe how to include `pFlogger` calls to record log messages
-in applications.
+in Fortran applications.
 
 #### Step 1: Import the module
-Before the declaration section of your application (or the comonent of interest), you first need to import the `pFlogger` module using:
+Before the declaration section of your application (or the component of interest), users first need to import the `pFlogger` module:
 
 ```fortran
    use pFlogger, only : init_pflogger => initialize
@@ -314,7 +309,7 @@ Before the declaration section of your application (or the comonent of interest)
    use pFlogger, only : Logger
 ```
 
-In addition to that, you need to include the declaration:
+In addition to that, users need to include the declaration:
 
 ```fortran
    class (Logger), pointer :: lgr
@@ -327,17 +322,17 @@ In addition to that, you need to include the declaration:
    call init_pflogger()
 ```
 
-You may also want to provide the name of the YAML configuration file that has the
+Users may also want to provide the name of the YAML configuration file that has the
 settings `pFlogger` will use to the log records to be written to the desired destination(s).
 
 ```fortran
    call logging%load_file('all_in_one.cfg')
 ```
 
-#### Step 3: Create the logger and  call logger subroutines
+#### Step 3: Create the logger and call logger subroutines
 The previous calls are executed at the beginning of the application. 
 Here, we focus on the calls in any module, subroutine or function.
-We first need to create a logger (required to produce messages) using a  name:
+We first need to create a logger (required to produce messages) using a name:
 
 ```fortran
    lgr => logging%get_logger('my_section_name')
@@ -362,7 +357,7 @@ Then, we can now introduce the calls for recording messages:
    call lgr%error('Begin error at line: %i3.3 in file: %a', __LINE__,__FILE__)
 ```
 
-To record arrays, a special treatement is needed to avoid any compilation issue.
+To record arrays, a special treatment is needed to avoid any compilation issue.
 `pFlogger` has a utility function to wrap arrays:
 
 ```fortran
@@ -375,7 +370,7 @@ Here, `count` is an array with 3 entries and `ims` is array with an 'unknown' nu
 
 
 #### Step 4: Terminate `pFlogger`
-Before the exiting the application, ypu need to include the call:
+Before exiting the application, users need to include the call:
 
 ```fortran
    call finalize()
@@ -388,17 +383,18 @@ to determine the message formats and the types of messages to record.
 The file has the following main sections:
 
 #### `schema_version`
-This is meant to provide the version of pFlogger that users want to use.
+This is meant to provide the version of `pFlogger` that users want to use.
 It serves for backward compatibility. 
-Currently, there is only one versesion and the setting should be:
+Currently, there is only one version and the setting should be:
 
 ```
 schema_version: 1
 ```
 
 #### `locks`
-It exercises the MPI lock mechanism which permits access to a target by only one process at a time, so that other processes cannot interfere while communication is in progress. 
-In the current version of pFlogger, only the `MPI_COMM_WORLD` communicator can be employed.
+It exercises the MPI lock mechanism which permits access to a target by only one process at a time, 
+so that other processes cannot interfere while communication is in progress. 
+In the current version of `pFlogger`, only the `MPI_COMM_WORLD` communicator can be employed.
 In the future, any user's created communicator can be used here.
 
 ```
@@ -410,9 +406,9 @@ locks:
 
 #### `formatters`
 The section allow users to define the layout 
-(what each each logger to follow when generating a log) 
+(what each logger needs to follow when generating a log) 
 of the logs that will appear in the various output streams.
-It represents a list of formatters that will be used by different handlers to format messages,
+It represents a list of formatters that will be used by different handlers to format messages.
 Here are three `formatters` options (`basic`, `mpi`, `column`):
 
 ```
@@ -428,7 +424,7 @@ formatters:
       class: Formatter
       format: '(%(i)i3.3,%(j)i3.3): %(level_name)'
 ```
- Note here that we need to specify the `pFlogger` formatter class that will be used to implement the desired ouput format.
+ Note here that we need to specify the `pFlogger` formatter class that will be used to implement the desired output format.
 
 #### `handlers`
 This section defines the various output streams (standard output, specific files, unique file per process) the log records will be sent to.
@@ -550,14 +546,9 @@ the parent logger, in addition to any handlers attached to the created logger.
 You can deactivate this by setting `propagate: false`. 
 Sometimes when you wonder why you don't see log messages from another module, then this property may be the reason.
 
-
-
-
 ### Compiling your Application with `pFlogger`
 
-
-
-### Example
+### Simple Application
 
 #### Sample Code
 
