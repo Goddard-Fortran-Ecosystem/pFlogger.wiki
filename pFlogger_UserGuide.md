@@ -11,7 +11,7 @@ The typical problems we may encounter are:
 - Important messages are obscured by a huge set of routine messages.
 - Performance
     - Users add a `print` statement in an inner loop or across all processes.
-- Anonymity – important message of unknown origin
+- Anonymity (important messages of unknown origin)
     - Which process
     - Which software component
     - Which line in a file
