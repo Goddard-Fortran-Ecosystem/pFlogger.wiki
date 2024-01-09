@@ -254,7 +254,8 @@ It specifies the layout of log messages in the final destination.
 By default if you do not specify a custom `Formatter` class, 
 your log records will contain only the text you provided to the corresponding log methods
 
-Formatters need to know how a `LogRecord` is constructed. 
+Formatters need to know how a `LogRecord` is constructed
+since formatter instances are used to transform a `LogRecord` into text. 
 The Formatter can be initialized with a format string which makes use of
 knowledge of the `LogRecord` attributes.
 The message format string defines the structure of all the messages that will be written.
