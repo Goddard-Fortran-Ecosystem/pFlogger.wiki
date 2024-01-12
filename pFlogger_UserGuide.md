@@ -789,9 +789,41 @@ debug_002.log
 
 debug_003.log
     parallel.B: DEBUG: inside sub_B
-
 ```
 
+Note that in the configuration file, the severity level INFO is set for  logger `main.B` 
+in the `loggers:` section.
+However, the logs related to `main.B` only contain (in STDOUT) ERROR messages. 
+We do not see anywhere any `main.B` INFO logs though the code has calls to produce INFO logs.
+The reason is that the configuration file does not have any setting (in the `handlers:` section)
+specifying how to treat (format, destination, etc.) INFO messages. 
+That is the advantage of `pFlogger` that allows users to select at run time which log messages
+to write out.
+
+If we add the following settings:
+
+```
+   infos:
+      class:  FileHandler
+      filename: info_msgs.log
+      level: INFO
+      formatter: basic
+```
+in the `handlers:` section, and `infos` needs to be added in the list of handlers
+in the `root:` section.
+Running the application again (without recompiling) creates a new log file:
+ 
+```
+info_msgs.log
+    main: INFO: at line: 065 in file: complexMpi.F90
+    main.A: WARNING: empty procedure
+    main: INFO: at line: 068 in file: complexMpi.F90
+    main.B: INFO: at line: 033 in file: complexMpi.F90
+    main.B: ERROR: this procedure is empty as well
+    main.B: INFO: at line: 038 in file: complexMpi.F90
+    main: INFO: at line: 071 in file: complexMpi.F90
+```
+The new file has log messages of severity at least equal to INFO for various loggers.
 
 ## References
 
