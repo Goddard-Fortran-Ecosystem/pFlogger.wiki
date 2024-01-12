@@ -747,9 +747,9 @@ After running the application with multiple processor, using the above configura
 - From __root__:
    - _warnings.log_: for reporting the WARNING logs (or above). 
    - _STDOUT_: for reporting the ERROR logs (or above).
-   - Since the __root__ level was set to WARNING, then _warning.log_ file will be produced and the STDOUT will have ERROR logs.
+   - Since the __root__ level was set to WARNING, then the _warning.log_ file will be produced and the STDOUT will have ERROR logs.
 - From __parallel__:
-   - _allPEs.log_ for recording all the DEBUG logs (or above) from all the MPI processes.
+   - _allPEs.log_: for recording all the DEBUG logs (or above) from all the MPI processes.
    - _debug_XXX.log_: (where _XXX_ is the process id) for DEBUG logs (or above) for processor _XXX_.
    - Since the __parallel__ level was set to DEBUG, all the DEBUG logs (and above) will be written in both sets of files.
 
