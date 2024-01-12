@@ -427,6 +427,11 @@ formatters:
 ```
  Note here that we need to specify the `pFlogger` formatter class that will be used to implement the desired output format.
 
+It is important to understand the style in the `format` variable of the different formatters. 
+We basically have a combination of key names and associated data types. 
+More details are provided in the __Formatter__ Class section above.
+
+
 #### `handlers`
 This section defines the various output streams (standard output, specific files, unique file per process) the log records will be sent to.
 It provides the settings specifying where the log messages will be saved. 
