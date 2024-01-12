@@ -612,6 +612,7 @@ end subroutine sub_B
 
 program main
    use pflogger
+   use mpi
    implicit none
 
    integer :: ier
@@ -620,11 +621,10 @@ program main
    integer :: rank
 
    call mpi_init(ier)
-   block
-     use mpi
-     call mpi_comm_rank(MPI_COMM_WORLD, rank, rc)
-   end block
-   call initialize() ! init logger
+   call mpi_comm_rank(MPI_COMM_WORLD, rank, rc)
+
+   ! Initialize pFlogger
+   call initialize() 
 
    call logging%load_file('all_in_one.cfg')
 
@@ -637,6 +637,10 @@ program main
    call sub_B()
 
    call log%info('at line: %i3.3 in file: %a', __LINE__,__FILE__)
+
+   ! Finalize pFlogger
+   call finalize()
+
    call mpi_finalize(ier)
 
 end program main
