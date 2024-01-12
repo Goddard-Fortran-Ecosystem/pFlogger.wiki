@@ -665,7 +665,7 @@ formatters:
       format:  '%(name)a~: %(level_name)a~: %(message)a'
    mpi:
       class: MpiFormatter
-      format:  '%(mpi_rank)i4.4~: %(name)~: %(level_name)a~: %(message)a'
+      format:  'Rank %(mpi_rank)i4.4~: %(name)~: %(level_name)a~: %(message)a'
       comm: MPI_COMM_WORLD
    column:
       class: Formatter
@@ -773,10 +773,10 @@ warnings.log
     main.B: ERROR: this procedure is empty as well
 
 allPEs.log
-    0003: parallel.B: DEBUG: inside sub_B
-    0000: parallel.B: DEBUG: inside sub_B
-    0001: parallel.B: DEBUG: inside sub_B
-    0002: parallel.B: DEBUG: inside sub_B
+    Rank 0003: parallel.B: DEBUG: inside sub_B
+    Rank 0000: parallel.B: DEBUG: inside sub_B
+    Rank 0001: parallel.B: DEBUG: inside sub_B
+    Rank 0002: parallel.B: DEBUG: inside sub_B
 
 debug_000.log
     parallel.B: DEBUG: inside sub_B
