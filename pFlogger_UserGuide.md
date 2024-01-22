@@ -9,18 +9,19 @@ developers and users need to understand the behavior of their applications.
 The typical problems we may encounter are:
 
 - Clarity
-    - Important messages are obscured by a huge set of routine messages.
+    - Important messages are lost in the noise of numerous routine messages.
 - Performance
-    - Users add a `print` statement in an inner loop or across all processes.
+    - Print statements in an inner loop or across all processes can be expensive, unless
+      control logic is added to limit their execution.
 - Anonymity 
     - Important messages of unknown origin
-        - Which process
-        - Which software component
+        - Which process (MPI)
+        - Which software layer
         - Which line in a file
 - Loss of productivity
-    - Recompile to activate low-level debug diagnostics.
+    - Recompile to activate/deactivate low-level debug diagnostics.
 - Complexity
-    - Print statements are executed only if preprocessing directives are set at compilation.
+    - Ad hoc control logic and/or preprocessing macros used to control execution of optional print statements.
 
 In HPC software running on multi-core platforms, we need to have
 a framework that facilitates the creation of text-based messages
@@ -28,30 +29,29 @@ providing useful information on the behavior of the software so as
 to help code developers and users debug and track down errors systematically.
 The framework needs to be able to:
 
-- Route warnings and errors to prominent location
-    - And profiler data
-- Have the ability to suppress low severity (”debugging”) messages
-- Not include duplicate messages on sibling processes
-- Be effective with a single or multiple cores
+- Route warnings and errors to prominent location (file)
+- More generally group related messages (e.g., profiling data) 
+- Have the ability to suppress low severity (”debugging”) messages at runtime.
+- Manage duplicate messages on sibling processes. E.g., only produce on root process.
+- Support serial and parallel applications.  I.e., not force MPI onto serial apps.
 - Annotate messages with:
     - Time stamp
     - Process rank
     - Software component
     - Other application-specific metadata
 
-All these features need to be done dynamically at run time
-(without recompiling the application), 
-and need to use to log messages that tell a story on the state of the application.
+All these features need to be controllable at runtime
+(i.e., without recompilation).
 
 `pFLogger` (__parallel Fortran logger__)
-mimics the Python [`logging` module](https://docs.python.org/3/howto/logging.html)
- by implementing its features to support Fortran HPC applications.
- As `logging`, `pFLogger` enables Fortran code developers and users 
+is largely a reimplementation of the Python [`logging` module](https://docs.python.org/3/howto/logging.html)
+ in standard conforming Fortran, but with additional extensions to support use with MPI.  Some `logging` features that are less relevant to HPC computing are absent.
+ As with Python `logging`, `pFLogger` enables Fortran code developers and users 
  to better control where, how, and what they log, with much more granularity. 
 They can then reduce debugging time, improve code quality, 
 and increase the visibility of their applications.
 
-In this document, we provide an overview of the Python `logging` module.
+In this document, we provide an overview of the Python `logging` module from a Fortran/HPC perspective.
 In particular, we present its main classes and how they are used to log messages
 in Python applications.
 We then describe how `pFLogger` follows the `logging` module to implement similar
@@ -59,9 +59,9 @@ classes to record messages in Fortran HPC software.
 We give details on how `pFLogger` uses MPI for it to properly work on
 both single and multi-core applications.
 We provide a description of the `pFLogger` API.
-Finally, we present examples on `pFLogger` is used 
+Finally, we present examples on how `pFLogger` is used 
 (statements in the code and settings in the configuration file)
-and the types of messages `pFLogger` can produce (based on the configuration file settings).
+and the variety of messages `pFLogger` can produce (based on the configuration file settings).
 
 ## Understanding the Python `logging` Module
 
@@ -96,14 +96,12 @@ A logger has three main components:
     
     Popular handlers include:
     - `FileHandler`: For sending log messages to a file.
+    - `RotatingFileHandler`: For sending log messages to a file.
     - `StreamHandler`: For sending log messages to an output stream like stdout.
-    - `MemoryHandler`: For sending messages to a buffer in memory, which is flushed whenever specific criteria are met.
-    - `HTTPHandler`: For sending log messages with HTTP.
-    - `SysLogHandler`: For sending messages to a Unix syslog daemon, possibly on a remote machine.
 - __Filters__: Provide a mechanism to determine which logs are recorded. They are used to perform more advanced filtering than level filtering.
 - __Formatters__: Determine the output formatting of log messages. They are used by the Python logging handlers to enhance the information available through `LogRecord` attributes. They are useful to know when the log is sent, where (file, line number, subroutine, etc.), and additional context such as the process.
 
-To start with Python `logging` in an existing workflow: 
+To use Python `logging` in an existing workflow: 
 1. First, create a logger object using the `basicConfig()` method from the `logging` module. 
 2. Then, set up handlers for each type of log message to be captured (e.g., debug messages or errors). 
 3.  Finally, add filters and formatters as needed to customize how logs are displayed or stored.  
@@ -112,7 +110,7 @@ The logging flow can be summarized in the following diagram:
 
 ![fig_flow](https://docs.python.org/3/_images/logging_flow.png)
 
-The `logging` module has six logging levels that are of incremental severity: 
+The `logging` module has six predefined logging levels that are of incremental severity: 
 
 | Level	   | Numeric Value | Description |
 | --- | --- | --- |
@@ -123,9 +121,9 @@ The `logging` module has six logging levels that are of incremental severity:
 | __ERROR__ |	40	| High severity messages generally related to an operation failing that does not cause the program to crash or exit. |
 | __CRITICAL__ |	50	| Highest severity messages; may cause a program to crash or exit. |
 
-Levels are useful because they provide additional information about the runtime's context. 
+Severity levels are used by the framework to decide whether a given message can be ignored.  E.g., typically DEBUG messages will be ignored unless a configuration lowers the threshold for the associated logger.
 
-To use the tool, a user needs to include the line:
+To use `logging`, a user needs to include the line:
 
 ```
 import logging
@@ -165,9 +163,7 @@ using a function call (`logger = logging.getLogger()`) at the top of the file we
 ## Understanding `pFlogger`
 As mentioned in the introduction, `pFlogger` attempts to implement the 
 features of the Python `logging` module in the context of Fortran HPC applications. 
-The challenge for `pFlogger`  is to still be effective in recording 
-log messages when several processes are used.
-We want to keep the same Python `logging` functionalities (as presented above):
+An important extension in `pFlogger` is to manage log messages across multiple processes when running under MPI. `pFlogger` includes direct analogs of `logging`:
 
 1. _Logging levels_ with log severities.
 2. _Log Formatter_ to enrich a log message by adding context information to it.
