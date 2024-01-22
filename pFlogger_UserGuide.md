@@ -96,7 +96,7 @@ A logger has three main components:
     
     Popular handlers include:
     - `FileHandler`: For sending log messages to a file.
-    - `RotatingFileHandler`: For sending log messages to a file.
+    - `RotatingFileHandler`: For rotating log statements into a new file every time the current log file reaches a certain size.
     - `StreamHandler`: For sending log messages to an output stream like stdout.
 - __Filters__: Provide a mechanism to determine which logs are recorded. They are used to perform more advanced filtering than level filtering.
 - __Formatters__: Determine the output formatting of log messages. They are used by the Python logging handlers to enhance the information available through `LogRecord` attributes. They are useful to know when the log is sent, where (file, line number, subroutine, etc.), and additional context such as the process.
@@ -244,18 +244,20 @@ The  main information passed in is a text message and optional arguments
 which are combined to create the message field of the record.
 
 
-#### `Formatter` Class to ouput the final message by converting it to the final string.
+#### `Formatter` Class to output the final message by converting it to the final string.
 
 It specifies the layout of log messages in the final destination.
+It is up to users to decide what they want the output of the log messages to look like.
+The minimum recommendation for this is to include the logging level in your output format.
 By default if you do not specify a custom `Formatter` class, 
-your log records will contain only the text you provided to the corresponding log methods
+your log records will contain only the text you provided to the corresponding log methods.
 
 Formatters need to know how a `LogRecord` is constructed
 since formatter instances are used to transform a `LogRecord` into text. 
 The Formatter can be initialized with a format string which makes use of
 knowledge of the `LogRecord` attributes.
 The message format string defines the structure of all the messages that will be written.
-The message format string is composed of `LogRecord` attributes, some of which are:
+It is composed of `LogRecord` attributes, some of which are (set in the user's configuration file):
 
 ```
  %(name)a            Name of the logger
@@ -289,7 +291,7 @@ __Subcommunicators__: How to specify in run-time configuration file?
 
 __Simulation time__: Enable annotation of messages with model’s internal representation of
 time/phase information
-1. Create a custom procedure that accesses model internal state and returns a dictionary of timerelated fields. E.g. _{‘year’: 2000, ’month’: ’May’, ‘phase’: ‘quality control’}_
+1. Create a custom procedure that accesses model internal state and returns a dictionary of time related fields. E.g. _{‘year’: 2000, ’month’: ’May’, ‘phase’: ‘quality control’}_
 2. Set logger global procedure pointer `get_sim_time()` to custom procedure.
 
 ### `pFlogger` API
