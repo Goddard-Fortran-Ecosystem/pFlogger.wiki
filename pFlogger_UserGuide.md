@@ -550,6 +550,12 @@ the parent logger, in addition to any handlers attached to the created logger.
 You can deactivate this by setting `propagate: false`. 
 Sometimes when you wonder why you don't see log messages from another module, then this property may be the reason.
 
+
+For `pFlogger` to be effective, we should only attach each handler to one logger and 
+rely on propagation to apply handlers to the appropriate child loggers. 
+This means that if we have a default logging configuration that we want all of your loggers to pick up, 
+we should add it to a parent logger (such as the root logger), rather than applying it to each lower-level logger. 
+
 ### Compiling your Application with `pFlogger`
 
 ### Simple Application
