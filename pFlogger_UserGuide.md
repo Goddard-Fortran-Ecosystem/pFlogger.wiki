@@ -840,3 +840,48 @@ The new file has log messages of severity at least equal to INFO for various log
     for High Performance Computing in Computational and Data-enabled 
     Science & Engineering, November 2017, Pages 18-21, 
     https://doi.org/10.1145/3144763.3144764
+
+## Appendix
+### Fortran Edit-Descriptors
+
+Formatted data transferred to a destination, require the exact formatting of the data to be specified.
+The format specification contains edit descriptors, which can be data edit descriptors, 
+control edit descriptors, or string edit descriptors.
+
+Here, we focus on the data edit descriptor that takes one of the following forms:
+
+```
+     [r]c  [r]cw  [r]cw.m  [r]cw.d [r]cw.d[Ee]
+```
+
+- __r__: An optional repeat count.  (If you omit "r", the repeat count is assumed to be 1.)
+- __c__: A format code (I, B, O, Z, F, E, EN, ES, D, G, L, or A).
+- __w__: The total number of digits in the field (the field width).
+- __m__: The minimum number of digits that must appear in the field (including leading zeros).
+- __d__: The number of digits to the right of the decimal point.
+- __E__: Identifies an exponent field.
+- __e__: The number of digits in the exponent.
+
+
+  The specific forms for data edit descriptors follow:
+
+| Function      |  Format      |
+| :--- | :--- |
+| Integer            | Iw[.m]       |
+| Binary             | Bw[.m]       |
+| Octal              | Ow[.m]       |
+| Hexadecimal        | Zw[.m]       |
+| Real number        | Fw.d         |
+| Exponential form   | Ew.d[Ee]     |
+| D exponential form | Dw.d         |
+| G exponential form | Gw.d[Ee]     |
+| Scientific form    | ESw.d[Ee]    |
+| Engineering form   | ENw.d[Ee]    |
+| Logical            | Lw           |
+| Character          | A[w]         |
+
+- The `A` descriptor is used for strings. 
+   - The number of characters in the output (the field width) is equal to the length of the string. 
+   - The field width `w` can be prescribed by using the form `Aw`. 
+   - If the string has more than w characters it is truncated. If it has fewer that w characters, it is padded out with leading spaces. 
+   - For example `A20` is used for a string in a field width of 20 characters. 
