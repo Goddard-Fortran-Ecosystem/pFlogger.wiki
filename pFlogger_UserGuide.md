@@ -845,9 +845,9 @@ The new file has log messages of severity at least equal to INFO for various log
 ### Fortran Edit-Descriptors
 
 Formatted data transferred to a destination, require the exact formatting of the data to be specified.
-The format specification contains edit descriptors, which can be data edit descriptors, 
+The format specification contains edit descriptors which describe exactly how values should be converted 
+into a character string on a destination. They can be of data edit descriptors, 
 control edit descriptors, or string edit descriptors.
-
 Here, we focus on the data edit descriptor that takes one of the following forms:
 
 ```
