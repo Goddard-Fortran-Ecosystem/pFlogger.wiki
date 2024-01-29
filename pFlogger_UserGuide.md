@@ -217,31 +217,20 @@ with the `root_level` being the root process of a given communicator.
 They send logs to the appropriate destination (file, STDOUT). 
 The  `pFlogger` tool exposes four predefined handlers:
 
-- `StreamHandler` writes logging events to a stream (STDOUT).
-It does not close the stream.
+- `StreamHandler` writes logging events to a stream. E.g., `OUTPUT_UNIT` (stdout default), `ERROR_UNIT`, or a unit opened by the user (but hard to use that way).
 
-- `FileHandler` writes logging events to an arbitrary file.
+- `FileHandler` writes logging events to an arbitrary file (usually named in the config file).
 
-- `MpiFileHandler` is similar to the `FileHandler` subclass and allow users
-to log events in a unique file per MPI process.
+- `MpiFileHandler` is similar to the `FileHandler` subclass but each process writes to a separate file.  These per-process files can be named using the process rank e.g., `debug_%(rank)i3.3~.log` would write to `debug_000.log` on root process and so on.
 
-- `RotatingFileHandler` is used for logging to a set of files. 
-It switches from one file to the next when the current file reaches a certain size.
-By default, the file grows indefinitely. You can specify particular
-values of max_bytes and backup_count to allow the file to 
-rollover at a predetermined size.
+- `RotatingFileHandler` is used when log messages are too frequent and only the most recent messages are important.  This is more common in system logs.    This handler switches to a new file when the current file reaches a specified size (`max_bytes`). At most `backup_count` (default 0) backup files are kept - older files are deleted.
 
-In the context of MPI, we include a lock mechanism by using _MpiLock_ for one-sided MPI communication.
-We allow multiple processes to share access to a file.
-_MpiFilter_ is emplowed to restrict which processes’ messages are reported.
-The `MpiFileHandler` subclass routes messages from each process to separate files.
+In the context of MPI, pFlogger provides a lock subclass,`MpiLock` a lock for files which guarantees only one MPI process at a time can write to the file.   `MpiLock` is is implemented with one-sided MPI communication.  pFlogger also provides a special filter class for MPI, `MpiFilter`, which can be used to control which processes actually write to the file.   This can be useful at scale to write from say just every 10th process rather than all process.  It can work together with other filter subclasses.
+
 
 #### `LogRecord` Class to represent events being logged.
 
-`LogRecord` instances are created every time something is logged. 
-They contain all the information pertinent to the event being logged. 
-The  main information passed in is a text message and optional arguments 
-which are combined to create the message field of the record.
+`LogRecord` instances are created every time something is logged, and contains all the information pertinent to the event being logged.  This class is generally only used internally within pFlogger and users should generally not concern themselves with this level of detail.
 
 
 #### `Formatter` Class to output the final message by converting it to the final string.
@@ -252,13 +241,16 @@ The minimum recommendation for this is to include the logging level in your outp
 By default if you do not specify a custom `Formatter` class, 
 your log records will contain only the text you provided to the corresponding log methods.
 
-Formatters need to know how a `LogRecord` is constructed
-since formatter instances are used to transform a `LogRecord` into text. 
-The Formatter can be initialized with a format string which makes use of
-knowledge of the `LogRecord` attributes.
-The message format string defines the structure of all the messages that will be written.
-It is composed of `LogRecord` attributes, some of which are (set in the user's configuration file):
+Formatters use the attributes of a `LogRecord` object to construct the string that will actually be sent to its ultimate destination (typically a file.)   It can annotate the original string provided by the user with various bits of information like logger name, severity level, and time stamp.    The Formatter class is responsible for "filling in" some of the elements of the original message string passed by the user.  Some special cases listed below are derived internally by pFlogger, but log requests also pass down a container of any optional arguments specified by the user for further customization by the Formatter.
 
+E.g., in the following bit of user code:
+
+```f90
+call warn(".....%a~,... %g25.10", name, x)
+```
+The Formatter will expand the contents of `name` at `%a~` and the value of the real variable `x` as a string at the edit descriptor `%g25.10`.  These edit-descriptors are based upon Fortran edit-descriptors, but see the section on edit-descriptors below for more detail.
+
+The following is a list of reserved expressions that Formatters automatically fill-in from values obtained at runtime.  This list can be expanded by the user with an optional "extra" dictionary passed down as an optional argument, but this an advanced use case.
 ```
  %(name)a            Name of the logger
  %(short_name)a      Short name of the logger
