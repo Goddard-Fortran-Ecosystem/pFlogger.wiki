@@ -248,7 +248,7 @@ E.g., in the following bit of user code:
 ```f90
 call warn(".....%a~,... %g25.10", name, x)
 ```
-The Formatter will expand the contents of `name` at `%a~` and the value of the real variable `x` as a string at the edit descriptor `%g25.10`.  These edit-descriptors are based upon Fortran edit-descriptors, but see the section on edit-descriptors below for more detail.
+The Formatter will expand the contents of `name` at `%a~` and the value of the real variable `x` as a string at the edit descriptor `%g25.10`.  These edit-descriptors are based upon Fortran edit-descriptors, but see the section on edit-descriptors the Appendix below for more details.
 
 The following is a list of reserved expressions that Formatters automatically fill-in from values obtained at runtime.  This list can be expanded by the user with an optional "extra" dictionary passed down as an optional argument, but this an advanced use case.
 ```
