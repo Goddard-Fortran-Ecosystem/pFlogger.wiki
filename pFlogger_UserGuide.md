@@ -666,20 +666,22 @@ loggers:
       level: DEBUG
 ```
 
+In the above configuration file, we define six (6) loggers: `main` (producing no parallel messages: `parallel: false`), `parallel` (can produce parallel messages: `parallel: true`), `main.A`, `main.B`, `parallel.A` and `parallel.B`.
+Each logger has its own logging level. `main`  relies on the handlers set in `root` while `main.A` and `main.B` inherit `main` handlers.
+`parallel` has two handlers (`mpi_debug` and `mpi_shared`) that are shared with `parallel.A` and `parallel.B`.
+
 #### Log Messages
 
-After running the application with multiple processor, using the above configuration file, we expect the following output streams:
+If we run the application with the above configuration settings, we expect the following:
 
-- From __root__:
+- The `main`, `main.A`, and `main.B` can only create messages of severity WARNING and above or ERROR and above because they rely on `root` that only supports the `warnings` and `errors` handlers. The log messages will be recorded in the output streams:
    - _warnings.log_: for reporting the WARNING logs (or above). 
    - _STDOUT_: for reporting the ERROR logs (or above).
-   - Since the __root__ level was set to WARNING, then the _warning.log_ file will be produced and the STDOUT will have ERROR logs.
-- From __parallel__:
+- `parallel.A` and `parallel.B` can create messages for the `mpi_shared` (severity DEBUG and above) and `mpi_debug` (severity DEBUG and above) handlers. The log messages will be recorded in the output streams:
    - _allPEs.log_: for recording all the DEBUG logs (or above) from all the MPI processes.
    - _debug_XXX.log_: (where _XXX_ is the process id) for DEBUG logs (or above) for processor _XXX_.
-   - Since the __parallel__ level was set to DEBUG, all the DEBUG logs (and above) will be written in both sets of files.
 
-Assuming that we are using 4 processors to run the application, we will the produce the files:
+A simple test on 4 processors generated the outputs:
 
 ```
 STDOUT
