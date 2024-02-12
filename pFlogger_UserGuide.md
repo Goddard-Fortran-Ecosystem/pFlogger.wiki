@@ -486,15 +486,15 @@ all of them having different types of annotations.
 
 - Main program
     - Is expected to read the configuration file _all\_in\_one.cfg_
-    - Has one logger, `main` with associated associated message of level INFO.
+    - Has one logger, `main` with message of level INFO.
 - Subroutine _sub\_A_
     - Has two loggers 
-         - `main.A` with associated messages of levels INFO, DEBUG and WARNING.
-         - 'parallel.A` with associated messages of levels INFO and DEBUG. 
+         - `main.A` with messages of levels INFO, DEBUG and WARNING.
+         - 'parallel.A` with messages of levels INFO and DEBUG. 
 - Subroutine _sub\_B_
     - Has two loggers 
-         - `main.B` with associated messages of levels INFO, DEBUG and ERROR.
-         - 'parallel.B` with an associated message of level INFO. 
+         - `main.B` with messages of levels INFO, DEBUG and ERROR.
+         - `parallel.B` with a message of level INFO. 
 
 ```fortran
 subroutine sub_A()
