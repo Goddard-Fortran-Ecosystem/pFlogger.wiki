@@ -604,6 +604,12 @@ handlers:
       unit: OUTPUT_UNIT
       level: WARNING
 
+   infos:
+      class:  FileHandler
+      filename: info_msgs.log
+      level: INFO
+      formatter: basic
+
    warnings:
       class:  FileHandler
       filename: warnings.log
@@ -728,18 +734,7 @@ specifying how to treat (format, destination, etc.) INFO messages.
 That is the advantage of `pFlogger` that allows users to select at run time which log messages
 to write out.
 
-If we add the following settings:
-
-```
-   infos:
-      class:  FileHandler
-      filename: info_msgs.log
-      level: INFO
-      formatter: basic
-```
-in the `handlers:` section.
-We also need to to add `infos` in the list of handlers
-in the `root:` section:
+If we add `infos` in the list of handlers in the `root:` section:
 
 ```
 root:
@@ -767,7 +762,7 @@ Now assume that we only want the logger `main.B` to produce messages at the leve
 ```
 root:
    parallel: true
-   handlers: [warnings,errors,infos]
+   handlers: [warnings,errors]
    level: WARNING
 ```
 
@@ -778,7 +773,7 @@ and the handlers will be set for the `main.B` logger in the `loggers` section:
       handlers: [infos]
       level: INFO
 ```
-The new `info_msgs.log will then be:
+The new `info_msgs.log` will then be:
 ```
 info_msgs.log
     main.B: INFO: at line: 033 in file: complexMpi.F90
