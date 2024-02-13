@@ -737,8 +737,17 @@ If we add the following settings:
       level: INFO
       formatter: basic
 ```
-in the `handlers:` section, and `infos` needs to be added in the list of handlers
-in the `root:` section.
+in the `handlers:` section.
+We also need to to add `infos` in the list of handlers
+in the `root:` section:
+
+```
+root:
+   parallel: true
+   handlers: [warnings,errors,infos]
+   level: WARNING
+```
+
 Running the application again (without recompiling) creates a new log file:
  
 ```
@@ -751,7 +760,32 @@ info_msgs.log
     main.B: INFO: at line: 038 in file: complexMpi.F90
     main: INFO: at line: 071 in file: complexMpi.F90
 ```
-The new file has log messages of severity at least equal to INFO for various loggers.
+The new file has log messages (for the loggers `main`, `main.A` and `main.B`) of severity at least equal to INFO for various loggers.
+
+Now assume that we only want the logger `main.B` to produce messages at the level INFO or above. Then `root` will have its original setting:
+
+```
+root:
+   parallel: true
+   handlers: [warnings,errors,infos]
+   level: WARNING
+```
+
+and the handlers will be set for the `main.B` logger in the `loggers` section:
+
+```
+   main.B:
+      handlers: [infos]
+      level: INFO
+```
+The new `info_msgs.log will then be:
+```
+info_msgs.log
+    main.B: INFO: at line: 033 in file: complexMpi.F90
+    main.B: ERROR: this procedure is empty as well
+    main.B: INFO: at line: 038 in file: complexMpi.F90
+```
+
 
 ## References
 
