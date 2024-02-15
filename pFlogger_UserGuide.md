@@ -503,6 +503,10 @@ subroutine sub_A()
    integer :: i
    class (Logger), pointer :: log
    class (Logger), pointer :: plog
+   integer, allocatable    :: counts(:)
+
+   allocate(counts(2))
+   counts = [7, 19]
 
    log => logging%get_logger('main.A')
    plog => logging%get_logger('parallel.A')
@@ -515,6 +519,9 @@ subroutine sub_A()
    call log%warning('empty procedure')
    call log%info('at line: %i3.3 in file: %a', __LINE__,__FILE__)
 
+   call log%debug("counts= [%1000(i0,:,',')~]", WrapArray(counts))
+   deallocate(counts)
+
 end subroutine sub_A
 
 subroutine sub_B()
@@ -523,6 +530,7 @@ subroutine sub_B()
    integer :: i
    class (Logger), pointer :: log
    class (Logger), pointer :: plog
+   real, dimension(3)      :: var = [2.133, 4.7962, -3.7845]
 
    log => logging%get_logger('main.B')
    plog => logging%get_logger('parallel.B')
@@ -533,6 +541,8 @@ subroutine sub_B()
 
    call log%error('this procedure is empty as well')
    call log%info('at line: %i3.3 in file: %a', __LINE__,__FILE__)
+
+   call log%debug("Values of var= [%3(f8.5,:,',')~]", WrapArray(var))
 
 end subroutine sub_B
 
@@ -603,6 +613,12 @@ handlers:
       formatter: basic
       unit: OUTPUT_UNIT
       level: WARNING
+
+   debugs:
+      class:  FileHandler
+      filename: debug_msgs.log
+      level: DEBUG
+      formatter: basic
 
    infos:
       class:  FileHandler
@@ -734,6 +750,7 @@ specifying how to treat (format, destination, etc.) INFO messages.
 That is the advantage of `pFlogger` that allows users to select at run time which log messages
 to write out.
 
+
 If we add `infos` in the list of handlers in the `root:` section:
 
 ```
@@ -756,6 +773,8 @@ info_msgs.log
     main: INFO: at line: 071 in file: complexMpi.F90
 ```
 The new file has log messages (for the loggers `main`, `main.A` and `main.B`) of severity at least equal to INFO for various loggers.
+
+#### Choosing child logger's specific handler
 
 Now assume that we only want the logger `main.B` to produce messages at the level INFO or above. Then `root` will have its original setting:
 
@@ -781,6 +800,50 @@ info_msgs.log
     main.B: INFO: at line: 038 in file: complexMpi.F90
 ```
 
+#### Recording values of arrays
+
+The loggers `main.A` and `main.B` have log calls for severity level DEBUG, 
+some of which are expected to record arrays. 
+In the subroutine `sub_A`, the size of the array `counts` is known at run time.
+For this reason, we assume that the size is at most 1000 and the log call is:
+
+```
+   call log%debug("counts= [%1000(i0,:,',')~]", WrapArray(counts))
+```
+
+Similarly, in `sub_B`, the size of `var` is known to be equal to 3 and the call is:
+
+```
+   call log%debug("Values of var= [%3(f8.5,:,',')~]", WrapArray(var))
+```
+to record an array of floating point numbers (each one with 8 digits and 5 of them after the decimal).
+
+Now we want the loggers `main.A` and `main.B` to record messages of severity level DEBUG or above.
+We include the following settings in the configuration file:
+
+```
+   main.A:
+      handlers: [debugs]
+      level: DEBUG
+
+   main.B:
+      handlers: [debugs]
+      level: DEBUG
+```
+
+After running the executable, ww will create the file `debug_msgs.log` that contains:
+```
+    main.A: INFO: at line: 015 in file: complexMpi.F90
+    main.A: DEBUG: inside sub_A
+    main.A: WARNING: empty procedure
+    main.A: INFO: at line: 021 in file: complexMpi.F90
+    main.A: DEBUG: counts= [7,19]
+    main.B: INFO: at line: 042 in file: complexMpi.F90
+    main.B: DEBUG: inside sub_B
+    main.B: ERROR: this procedure is empty as well
+    main.B: INFO: at line: 047 in file: complexMpi.F90
+    main.B: DEBUG: Values of var= [ 2.13300, 4.79620,-3.78450]
+```
 
 ## References
 
