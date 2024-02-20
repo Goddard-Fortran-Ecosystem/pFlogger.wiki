@@ -845,6 +845,54 @@ After running the executable, ww will create the file `debug_msgs.log` that cont
     main.B: DEBUG: Values of var= [ 2.13300, 4.79620,-3.78450]
 ```
 
+### Filtering Messages
+
+In the previous example, the file `debug_msgs.log` had log messages of severity level of DEBUG and above.
+However, we want the file to only have DEBUG messages. 
+`pFlogger` has utility functions that allow users to filter messages. 
+To exercise them, users need to add a `filters` section in the configuration file:
+
+```
+filters:
+   fdebug:
+      class: levelfilter
+      min_level: DEBUG
+      max_level: DEBUG
+```
+In the above, we want to have a `fdebug` filter that only allows debug messages.
+We can filter messages within a range of severity levels by modifying the values of `min_level` and `max_level`.
+
+The next step is to specify the filter for the handler we are interested in. In our case, it is the `debugs` handler:
+
+```
+   debugs:
+      class:  FileHandler
+      filename: debug_msgs.log
+      level: DEBUG
+      filters: [fdebug]
+      formatter: basic
+```
+
+Note that the `filters` needs to be set as a list of filters.
+If we keeo the same settings for the loggers:
+
+```
+   main.A:
+      handlers: [debugs]
+      level: DEBUG
+
+   main.B:
+      handlers: [debugs]
+```
+then, after running the code, the file `debug_msgs.log` will then be:
+
+```
+main.A: DEBUG: inside sub_A
+main.A: DEBUG: counts= [7,19]
+main.B: DEBUG: inside sub_B
+main.B: DEBUG: Values of var= [ 2.13300, 4.79620,-3.78450]
+```
+
 ## References
 
 - [Python Logging HOWTO](https://docs.python.org/3/howto/logging.html)
