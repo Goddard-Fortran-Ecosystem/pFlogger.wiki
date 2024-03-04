@@ -952,3 +952,12 @@ Here, we focus on the data edit descriptor that takes one of the following forms
    - The field width `w` can be prescribed by using the form `Aw`. 
    - If the string has more than w characters it is truncated. If it has fewer that w characters, it is padded out with leading spaces. 
    - For example `A20` is used for a string in a field width of 20 characters. 
+
+### Formatting with the tilde (`~`) symbol.
+When `pFlogger` parse formats (controlling the appearance of the output streams), it needs to know when a format is completed.
+`pFlogger` relies on a blank space or the symbol `~` (tilde) to indicate the end of a format descriptor.
+For instance in:
+```
+   'Rank %(mpi_rank)i4.4~: %(name)~: %(level_name)a~: %(message)a'
+```
+there are two format descriptors in `i4.4~: ` which endings are identified with `~` (for `i4.4) and ` ` (black for `:`). 
