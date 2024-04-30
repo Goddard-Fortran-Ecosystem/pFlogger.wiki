@@ -1,4 +1,4 @@
-# (DRAFT) pFLogger: A Parallel Fortran Logging Framework for HPC Applications
+# pFLogger: A Parallel Fortran Logging Framework for HPC Applications
 
 ## Background
 
